@@ -1,78 +1,32 @@
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../src/lib/theme';
+import { BrandSplash } from '../src/components/BrandSplash';
 import { useMotionStore } from '../src/state/store';
+import { useSubscription } from '../src/state/subscription';
+import { useAuthState } from '../src/auth/useAuthState';
 
-export default function SplashRouter() {
+export default function LaunchRouter() {
   const router = useRouter();
+  const { isLoaded, isSignedIn } = useAuthState();
   const hasCompletedOnboarding = useMotionStore((s) => s.hasCompletedOnboarding);
+  const isPro = useSubscription((s) => s.isPro);
+  const paywallSeen = useSubscription((s) => s.paywallSeen);
 
   useEffect(() => {
-    // Small delay for splash effect
+    if (!isLoaded) return;
     const timer = setTimeout(() => {
-      if (hasCompletedOnboarding) {
-        router.replace('/(tabs)/today');
-      } else {
+      if (!isSignedIn) {
+        router.replace('/(auth)/sign-in');
+      } else if (!hasCompletedOnboarding) {
         router.replace('/onboarding');
+      } else if (!isPro && !paywallSeen) {
+        router.replace('/paywall');
+      } else {
+        router.replace('/(tabs)/today');
       }
-    }, 1000);
-
+    }, 900);
     return () => clearTimeout(timer);
-  }, [hasCompletedOnboarding, router]);
+  }, [isLoaded, isSignedIn, hasCompletedOnboarding, isPro, paywallSeen, router]);
 
-  return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={['#1E90FF', '#00FF7F']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.logoContainer}
-      >
-        <View style={styles.logoMark}>
-          <View style={styles.mLeft} />
-          <View style={styles.mRight} />
-        </View>
-      </LinearGradient>
-      <ActivityIndicator color={colors.primary} size="small" style={styles.loader} />
-    </View>
-  );
+  return <BrandSplash caption={isLoaded ? 'Starting your session…' : 'Signing you in…'} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoMark: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-  },
-  mLeft: {
-    width: 20,
-    height: 50,
-    backgroundColor: 'white',
-    marginRight: 4,
-    transform: [{ skewX: '-10deg' }],
-  },
-  mRight: {
-    width: 20,
-    height: 50,
-    backgroundColor: 'white',
-    marginLeft: 4,
-    transform: [{ skewX: '10deg' }],
-  },
-  loader: {
-    marginTop: 32,
-  },
-});

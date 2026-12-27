@@ -183,7 +183,8 @@ export default function CoachScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* AI Coach Banner */}
+      {/* AI Coach Banner — opens the full-screen vision coach */}
+      <Pressable onPress={() => router.push('/session/workout?exercise=squat')}>
       <MotionCard variant="glow" style={styles.bannerCard}>
         <View style={styles.bannerContent}>
           <View style={styles.avatarContainer}>
@@ -192,9 +193,10 @@ export default function CoachScreen() {
           <View style={styles.bannerText}>
             <Text style={styles.bannerTitle}>AI Form Coach</Text>
             <Text style={styles.bannerSubtitle}>
-              Real-time pose tracking & feedback
+              Full-screen camera, live skeleton & rep counter
             </Text>
           </View>
+          <Icon name="chevron-right" size={28} color={colors.textMuted} />
         </View>
         <View style={styles.featureRow}>
           <View style={styles.featureItem}>
@@ -211,6 +213,7 @@ export default function CoachScreen() {
           </View>
         </View>
       </MotionCard>
+      </Pressable>
 
       {/* Exercise Selection */}
       <Text style={styles.sectionTitle}>Select Exercise</Text>
