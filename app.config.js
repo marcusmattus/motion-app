@@ -18,16 +18,31 @@ export default {
     assetBundlePatterns: ['**/*'],
     ios: {
       bundleIdentifier: 'com.motion.ai',
-      supportsTablet: true
+      supportsTablet: true,
+      infoPlist: {
+        NSCameraUsageDescription: 'Motion uses the camera to track your form and count reps.'
+      }
     },
     android: {
       package: 'com.motion.ai',
+      permissions: ['CAMERA'],
       adaptiveIcon: {
         foregroundImage: './assets/logo.png',
         backgroundColor: '#111111'
       }
     },
-    plugins: ['expo-router'],
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      [
+        'expo-camera',
+        { cameraPermission: 'Motion uses the camera to track your form and count reps.' }
+      ],
+      [
+        '@stripe/stripe-react-native',
+        { merchantIdentifier: 'merchant.com.motion.ai', enableGooglePay: true }
+      ]
+    ],
     experiments: {
       typedRoutes: true
     },

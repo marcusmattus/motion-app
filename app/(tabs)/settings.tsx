@@ -6,6 +6,8 @@ import { MotionCard } from '../../src/components/MotionCard';
 import { MotionButton } from '../../src/components/MotionButton';
 import { colors, spacing, radius } from '../../src/lib/theme';
 import { useMotionStore } from '../../src/state/store';
+import { useAuthState } from '../../src/auth/useAuthState';
+import { useSubscription } from '../../src/state/subscription';
 
 interface SettingItem {
   id: string;
@@ -19,6 +21,8 @@ interface SettingItem {
 export default function SettingsScreen() {
   const router = useRouter();
   const { user, setUser, setOnboardingComplete } = useMotionStore();
+  const { signOut } = useAuthState();
+  const clearPro = useSubscription((s) => s.clearPro);
   const [notifications, setNotifications] = useState(true);
   const [haptics, setHaptics] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
@@ -33,7 +37,9 @@ export default function SettingsScreen() {
         {
           text: 'Sign Out',
           style: 'destructive',
-          onPress: () => {
+          onPress: async () => {
+            try { await signOut(); } catch { /* ignore */ }
+            clearPro();
             setUser(null);
             setOnboardingComplete(false);
             router.replace('/');
