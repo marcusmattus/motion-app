@@ -42,7 +42,10 @@ export const PLANS: PlanOption[] = [
 ];
 
 export interface PaymentSheetParams {
-  paymentIntent: string;
+  /** Set when payment is due now. */
+  paymentIntent: string | null;
+  /** Set for a free trial, which saves a card without charging it. */
+  setupIntent: string | null;
   ephemeralKey: string;
   customer: string;
   publishableKey?: string;
@@ -54,7 +57,7 @@ export interface SubscriptionStatus {
   currentPeriodEnd: number | null;
 }
 
-async function post<T>(action: string, body: Record<string, unknown>, authToken?: string): Promise<T> {
+async function post<T>(action: string, body: Record<string, unknown>, authToken?: string | null): Promise<T> {
   const res = await fetch(STRIPE_CHECKOUT_ENDPOINT, {
     method: 'POST',
     headers: {
@@ -73,18 +76,17 @@ async function post<T>(action: string, body: Record<string, unknown>, authToken?
 /** Create the PaymentSheet parameters for a subscription to the given plan. */
 export function createSubscriptionSheet(
   plan: PlanId,
-  opts: { userId?: string | null; email?: string | null; authToken?: string } = {},
+  opts: { email?: string | null; authToken?: string | null } = {},
 ): Promise<PaymentSheetParams> {
   return post<PaymentSheetParams>('create_subscription', {
     plan,
-    userId: opts.userId ?? null,
     email: opts.email ?? null,
   }, opts.authToken);
 }
 
 /** Reconcile subscription status from Stripe (source of truth). */
 export function fetchSubscriptionStatus(
-  opts: { userId?: string | null; authToken?: string } = {},
+  opts: { authToken?: string | null } = {},
 ): Promise<SubscriptionStatus> {
-  return post<SubscriptionStatus>('status', { userId: opts.userId ?? null }, opts.authToken);
+  return post<SubscriptionStatus>('status', {}, opts.authToken);
 }

@@ -1,5 +1,5 @@
 // Motion web app configuration. No secrets belong here: this file is public.
-// `checkoutEndpoint` is the deployed stripe-checkout edge function URL.
+// `checkoutEndpoint` is the deployed web-checkout edge function URL.
 // Leave it empty to run without payments (buy buttons explain that checkout
 // is not connected; on localhost they unlock a demo instead).
 window.MOTION_CONFIG = {

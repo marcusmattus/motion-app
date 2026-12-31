@@ -21,7 +21,7 @@ const FEATURES = [
 export default function PaywallScreen() {
   const router = useRouter();
   const stripe = useStripe();
-  const { userId, email } = useAuthState();
+  const { email, getToken } = useAuthState();
   const { setPro, markPaywallSeen } = useSubscription();
 
   const [selected, setSelected] = useState<PlanId>('annual');
@@ -47,12 +47,14 @@ export default function PaywallScreen() {
         return;
       }
 
-      const params = await createSubscriptionSheet(selected, { userId, email });
+      const params = await createSubscriptionSheet(selected, { email, authToken: await getToken() });
       const init = await stripe.initPaymentSheet({
         merchantDisplayName: 'Motion',
         customerId: params.customer,
         customerEphemeralKeySecret: params.ephemeralKey,
-        paymentIntentClientSecret: params.paymentIntent,
+        ...(params.setupIntent
+          ? { setupIntentClientSecret: params.setupIntent }
+          : { paymentIntentClientSecret: params.paymentIntent ?? '' }),
         allowsDelayedPaymentMethods: false,
         applePay: Platform.OS === 'ios' ? { merchantCountryCode: 'US' } : undefined,
         googlePay: Platform.OS === 'android' ? { merchantCountryCode: 'US', testEnv: __DEV__ } : undefined,
@@ -67,7 +69,7 @@ export default function PaywallScreen() {
       }
       // Reconcile with Stripe (webhook is the real source of truth).
       try {
-        const status = await fetchSubscriptionStatus({ userId });
+        const status = await fetchSubscriptionStatus({ authToken: await getToken() });
         if (status.active) setPro(status.plan ?? selected, status.currentPeriodEnd);
         else setPro(selected);
       } catch {
@@ -80,7 +82,7 @@ export default function PaywallScreen() {
     } finally {
       setBusy(false);
     }
-  }, [busy, email, markPaywallSeen, router, selected, setPro, stripe, userId]);
+  }, [busy, email, getToken, markPaywallSeen, router, selected, setPro, stripe]);
 
   return (
     <View style={styles.root}>

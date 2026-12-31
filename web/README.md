@@ -9,11 +9,11 @@ Tests: `node web/reps.test.js`
 ## Going live
 
 1. In Stripe, create prices for Pro monthly, Pro annual and the camera (one-time).
-2. Set secrets, then deploy the function. The web app calls it without a Supabase login, hence `--no-verify-jwt`:
+2. Set secrets, then deploy `web-checkout`. It is public by design and can only start or look up a Stripe Checkout, hence `--no-verify-jwt`:
    ```
    supabase secrets set STRIPE_SECRET_KEY=... STRIPE_PRICE_MONTHLY=... STRIPE_PRICE_ANNUAL=... \
      STRIPE_PRICE_CAMERA=... WEB_ORIGIN=https://your-domain CAMERA_SHIP_COUNTRIES=US
-   supabase functions deploy stripe-checkout --no-verify-jwt
+   supabase functions deploy web-checkout --no-verify-jwt
    ```
 3. In `config.js`, set `checkoutEndpoint`, make the plan prices match Stripe, and fill in the real camera details.
 4. Host the `web/` folder on any static host over HTTPS (browsers require it for camera access).
