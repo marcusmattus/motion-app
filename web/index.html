@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motion — AI form coach</title>
+  <meta name="description" content="Motion counts your reps and coaches your form from your camera. Train in the browser today; mobile app coming soon." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="soon-bar" role="status">
+    <span class="soon-dot" aria-hidden="true"></span>
+    Mobile app coming soon for iPhone and Android. Train in your browser today.
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Motion home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span class="brand-word">MOTION</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#coach">Coach</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#camera">Camera</a>
+    </nav>
+    <a class="btn btn-small" href="#pricing" id="nav-cta">Get Pro</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">AI form coach</p>
+        <h1>Every rep counted.<br />Every rep coached.</h1>
+        <p class="lede">Motion watches your movement through your camera, counts your reps and tells you when your depth or tempo slips.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#coach">Open the coach</a>
+          <a class="btn btn-ghost" href="#camera">Buy the camera</a>
+        </div>
+        <div class="stores" aria-label="Mobile app availability">
+          <span class="store">App Store <em>Coming soon</em></span>
+          <span class="store">Google Play <em>Coming soon</em></span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone">
+          <svg viewBox="0 0 200 320" class="phone-figure">
+            <g stroke="#00FF7F" stroke-width="4" stroke-linecap="round" fill="none">
+              <circle cx="100" cy="62" r="16" />
+              <path d="M72 96h56M72 96l-14 40 8 36M128 96l14 40-8 36M72 96l8 78M128 96l-8 78M80 174h40M80 174l-22 52 22 54M120 174l22 52-22 54" />
+            </g>
+          </svg>
+          <div class="phone-hud"><b>7</b><span>/ 10 reps</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coach" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Live coach</p>
+        <h2>Train in your browser</h2>
+        <p class="sub">Pick an exercise, step back so your whole body is in frame, and start your set.</p>
+      </div>
+
+      <div class="coach">
+        <div class="stage" id="stage">
+          <video id="cam" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="stage-top">
+            <span class="pill"><span class="live" id="live-dot"></span><span id="exercise-label">Squat</span></span>
+            <span class="pill pill-quiet" id="tracking-note">Camera off</span>
+          </div>
+          <div class="hud">
+            <div class="hud-reps"><b id="reps">0</b><span id="target">/ 10 reps</span></div>
+            <div class="hud-stats">
+              <div><b id="form">–</b><span>Form</span></div>
+              <div><b id="phase">Up</b><span>Phase</span></div>
+              <div><b id="depth">0%</b><span>Depth</span></div>
+            </div>
+          </div>
+
+          <div class="lock" id="lock">
+            <div class="lock-card">
+              <h3>Motion Pro unlocks the coach</h3>
+              <p>Rep counting, form scores and live cues, with a 7-day free trial.</p>
+              <a class="btn" href="#pricing">See plans</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="chips" id="chips" role="group" aria-label="Exercise"></div>
+          <div class="control-row">
+            <button class="btn" id="start" type="button">Start set</button>
+            <button class="btn btn-ghost" id="reset" type="button">Reset</button>
+          </div>
+          <p class="hint" id="cam-hint">Video is processed on your device. It is never recorded or uploaded.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Motion Pro</p>
+        <h2>One plan, everything included</h2>
+        <p class="sub">Start with a 7-day free trial. Cancel anytime.</p>
+      </div>
+
+      <div class="pricing">
+        <ul class="features">
+          <li><b>Automatic rep counting</b><span>Full reps count. Half reps don't.</span></li>
+          <li><b>Form score on every set</b><span>Scored on your range of motion and tempo.</span></li>
+          <li><b>Cues as you move</b><span>"Go deeper" and "slow it down", right when you need them.</span></li>
+          <li><b>Four exercises</b><span>Squat, push-up, lunge and overhead press.</span></li>
+        </ul>
+
+        <div class="plans">
+          <div id="plan-list" class="plan-list" role="radiogroup" aria-label="Billing period"></div>
+          <label class="field">
+            <span>Email for your receipt</span>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+          </label>
+          <button class="btn btn-wide" id="buy-pro" type="button">Start 7-day free trial</button>
+          <p class="fine" id="pro-note">Secure checkout by Stripe.</p>
+          <p class="status" id="pro-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="camera" class="section">
+      <div class="camera">
+        <div class="camera-art" aria-hidden="true">
+          <svg viewBox="0 0 240 200">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E90FF" /><stop offset="1" stop-color="#00FF7F" /></linearGradient></defs>
+            <rect x="40" y="40" width="160" height="96" rx="22" fill="#171717" stroke="url(#g)" stroke-width="3" />
+            <circle cx="120" cy="88" r="30" fill="#0b0b0b" stroke="url(#g)" stroke-width="3" />
+            <circle cx="120" cy="88" r="13" fill="#1E90FF" opacity=".55" />
+            <circle cx="176" cy="60" r="4" fill="#00FF7F" />
+            <path d="M120 136v26M88 176h64" stroke="#3a3a3a" stroke-width="6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="camera-copy">
+          <p class="eyebrow">Hardware</p>
+          <h2 id="camera-name">Training camera</h2>
+          <p class="sub" id="camera-tagline"></p>
+          <ul class="ticks" id="camera-points"></ul>
+          <div class="camera-buy">
+            <span class="price" id="camera-price"></span>
+            <button class="btn" id="buy-camera" type="button">Buy the camera</button>
+          </div>
+          <p class="fine">One-time purchase. Shipping address is collected at checkout.</p>
+          <p class="status" id="camera-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© Motion</span>
+    <span>Mobile app coming soon</span>
+    <button class="link" id="sign-out" type="button" hidden>Remove Pro from this browser</button>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="reps.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
