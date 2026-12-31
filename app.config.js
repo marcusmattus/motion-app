@@ -33,7 +33,6 @@ export default {
     },
     plugins: [
       'expo-router',
-      'expo-secure-store',
       [
         'expo-camera',
         { cameraPermission: 'Motion uses the camera to track your form and count reps.' }
