@@ -1,6 +1,6 @@
 // src/auth/useAuthState.ts
-// Thin wrapper over Clerk's hooks that also works when Clerk isn't configured
-// (dev fallback → treated as a signed-in guest so the app is still usable).
+// Thin wrapper over Clerk's hooks. When Clerk isn't configured there is no
+// ClerkProvider and Clerk's hooks throw, so a guest version is used instead.
 
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { clerkConfigured } from './AppClerkProvider';
@@ -12,28 +12,25 @@ export interface AuthState {
   email: string | null;
   firstName: string | null;
   configured: boolean;
+  /** Session token for our backend, or null for a guest. */
+  getToken: () => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
-export function useAuthState(): AuthState {
-  // Hooks are always called (rules of hooks); when Clerk isn't configured the
-  // provider is absent, so the hooks return their default "loaded, signed-out"
-  // shape and we synthesize a guest.
-  const { isLoaded, isSignedIn, userId, signOut } = useAuth();
+const GUEST: AuthState = {
+  isLoaded: true,
+  isSignedIn: true,
+  userId: 'guest',
+  email: null,
+  firstName: 'Athlete',
+  configured: false,
+  getToken: async () => null,
+  signOut: async () => {},
+};
+
+function useClerkAuthState(): AuthState {
+  const { isLoaded, isSignedIn, userId, getToken, signOut } = useAuth();
   const { user } = useUser();
-
-  if (!clerkConfigured) {
-    return {
-      isLoaded: true,
-      isSignedIn: true, // guest mode in dev
-      userId: 'guest',
-      email: null,
-      firstName: 'Athlete',
-      configured: false,
-      signOut: async () => {},
-    };
-  }
-
   return {
     isLoaded: !!isLoaded,
     isSignedIn: !!isSignedIn,
@@ -41,8 +38,13 @@ export function useAuthState(): AuthState {
     email: user?.primaryEmailAddress?.emailAddress ?? null,
     firstName: user?.firstName ?? null,
     configured: true,
+    getToken: () => getToken(),
     signOut: async () => {
       await signOut();
     },
   };
 }
+
+// `clerkConfigured` is fixed at build time, so the choice of hook never changes
+// between renders.
+export const useAuthState: () => AuthState = clerkConfigured ? useClerkAuthState : () => GUEST;
